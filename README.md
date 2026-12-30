@@ -58,3 +58,7 @@ python tests/test_reader.py
 ## Limitations
 
 This is an independent prototype tested on fixtures and the offline demo. Live LinkedIn layouts, language settings and browser policies can differ. An unfamiliar control may stay collapsed, and keyword matching can miss a detail or pick an unrelated sentence. Check the full description before relying on a match. The LinkedIn mobile app is outside the scope of this extension.
+
+## License
+
+JDScroll is available under the [MIT License](LICENSE). Copyright © 2026 K. Vikita Reddy.
