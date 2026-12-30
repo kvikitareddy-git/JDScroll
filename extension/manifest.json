@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "JDScroll",
+  "version": "1.0.0",
+  "description": "Expand LinkedIn job descriptions and see the employer’s wording on experience, work mode and shifts.",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "JDScroll settings",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [{
+    "matches": ["https://www.linkedin.com/*"],
+    "js": ["lines.js", "strip.js", "reader.js", "start.js"],
+    "run_at": "document_idle"
+  }]
+}

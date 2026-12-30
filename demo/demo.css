@@ -1,0 +1,47 @@
+* { box-sizing:border-box; }
+:root { font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:#172e2a; background:#f5f6f2; }
+body,h1,h2,p { margin:0; }
+header { background:#fff; border-bottom:1px solid #dce4df; }
+.bar,main { max-width:1100px; margin:auto; padding:0 30px; }
+.bar,.position,label,.job { display:flex; align-items:center; }
+.bar { height:76px; gap:11px; }
+.bar strong { font-size:23px; font-weight:750; letter-spacing:-1px; }
+.demo,.type { border-radius:20px; font-size:12px; line-height:1.4; font-weight:600; padding:5px 10px; }
+.demo { background:#eef1ed; color:#4a6159; margin-left:4px; }
+label { margin-left:auto; gap:9px; font-size:14px; font-weight:600; cursor:pointer; }
+input { appearance:none; width:42px; height:24px; padding:3px; margin:0; background:#738681; border-radius:20px; cursor:pointer; }
+input:checked { background:#086459; }
+input:before { content:""; display:block; height:18px; width:18px; border-radius:50%; background:#fff; }
+input:checked:before { transform:translateX(18px); }
+.intro { margin:36px 0 26px; }
+h1 { font-size:clamp(30px,4vw,42px); line-height:1.2; font-weight:730; letter-spacing:-.055em; }
+.intro p { margin-top:8px; color:#597069; }
+.panes { display:grid; grid-template-columns:31% 1fr; gap:22px; align-items:start; padding-bottom:32px; }
+button { border:0; cursor:pointer; font:inherit; background:none; padding:0; color:#165e78; font-weight:600; }
+nav { display:grid; gap:10px; }
+.job,article { background:#fff; border:1px solid #dae2dd; border-radius:16px; }
+.job { display:flex; gap:14px; text-align:left; padding:20px 17px; color:#172e2a; font-size:16px; }
+.job:hover { border-color:#6f9487; }
+.job[aria-pressed="true"] { background:#ecf7f0; border-color:#0a705c; box-shadow:0 0 0 .5px #0a705c; }
+.job small { display:block; font-weight:450; font-size:13px; color:#536b65; margin-top:4px; }
+.icon { display:grid; place-items:center; border-radius:12px; width:43px; height:43px; font-weight:800;
+  font-size:23px; background:#fde3bc; color:#9c4918; }
+.job:nth-child(2) .icon { color:#4c4d9b; background:#e2e4ff; }
+.job:nth-child(3) .icon { color:#925866; background:#f7d9de; }
+article { padding:26px 30px 28px; min-width:0; }
+.type { background:#eef4e8; color:#395a37; margin-left:auto; }
+.position { padding:0 0 20px; margin-bottom:20px; border-bottom:1px solid #e3e8e4; }
+.position h2 { font-size:26px; letter-spacing:-1px; }
+.position p { font-size:14px; color:#597069; margin-top:3px; }
+section h2 { font-size:19px; letter-spacing:-.5px; margin-bottom:10px; }
+section { font-size:15.5px; line-height:1.63; color:#243531; }
+section p+p { margin-top:11px; }
+section button { font-size:14px; color:#596e68; }
+section button:hover { text-decoration:underline; }
+:focus-visible { outline:3px solid #168d73; outline-offset:3px; }
+@media (max-width:820px) {
+  .bar,main { padding:0 17px; } .panes { grid-template-columns:1fr; } nav { display:flex; flex-wrap:wrap; }
+  .job { padding:10px; font-size:14px; } .icon,.job small,.type { display:none; }
+  article { padding:20px; } .intro { margin:22px 0; }
+}
+@media (max-width:470px) { .demo {display:none} .bar strong {font-size:19px} .bar img {width:30px;height:30px} }

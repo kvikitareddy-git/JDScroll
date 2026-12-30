@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDScroll · Offline demo</title>
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="../extension/lines.js"></script>
+  <script defer src="../extension/strip.js"></script>
+  <script defer src="../extension/reader.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <img alt="" src="../extension/icons/48.png" width="38" height="38">
+    <strong>JDScroll</strong><span class="demo">Offline demo</span>
+    <label><input id="enabled" type="checkbox" role="switch" checked> <span>Extension on</span></label>
+  </div></header>
+  <main>
+    <div class="intro">
+      <h1>Read the whole role.</h1>
+      <p>Pick a sample job. Switch JDScroll off to see the original preview.</p>
+    </div>
+    <div class="panes">
+      <nav aria-label="Sample jobs"></nav>
+      <article aria-label="Selected job">
+        <div class="position"><div><h2 id="role"></h2><p id="company"></p></div><span class="type">Full-time</span></div>
+        <section><h2>About the job</h2><div data-testid="expandable-text-box"></div></section>
+      </article>
+    </div>
+  </main>
+</body>
+</html>
