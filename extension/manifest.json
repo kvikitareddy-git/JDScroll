@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JDScroll",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Expand LinkedIn job descriptions and see the employer’s wording on experience, work mode and shifts.",
   "permissions": ["storage"],
   "icons": {

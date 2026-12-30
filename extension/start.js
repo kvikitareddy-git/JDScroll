@@ -6,6 +6,10 @@
     if (!/^\/jobs(?:\/|$)/.test(url.pathname)) return "";
     return url.searchParams.get("currentJobId") || url.pathname;
   });
+  chrome.runtime?.onMessage?.addListener((message, sender, respond) => {
+    if (message?.type !== 'jdscroll-status' || sender.id !== chrome.runtime.id) return;
+    respond({ state: reader.status() });
+  });
   chrome.storage.local.get(settings).then(saved => {
     Object.assign(settings, saved);
     reader.start(settings);

@@ -11,3 +11,9 @@ input:checked:before { transform:translateX(16px); }
 input:focus-visible { outline:3px solid #319779; outline-offset:3px; }
 footer { padding:12px 20px; font-size:12px; color:#38625d; background:#f3faf7; }
 @media (forced-colors:active) { input { appearance:auto; } input:before { display:none; } }
+header small { margin-left:auto; color:#537068; letter-spacing:0; font-size:12px; font-weight:600; }
+#health { border-radius:10px; margin:0 20px 16px; padding:12px; background:#eef6f3; font-size:13px; color:#365e56; }
+#health strong { display:flex; align-items:center; gap:8px; font-size:14px; }
+#health strong:before { content:""; width:8px; height:8px; border-radius:50%; background:#127766; }
+#health[data-action="true"] { background:#fff4df; color:#694d1c; }
+#health[data-action="true"] strong:before { background:#b96904; }

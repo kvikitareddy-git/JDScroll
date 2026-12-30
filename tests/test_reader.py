@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 EXT = ROOT / "extension"
 MANIFEST = json.loads((EXT / "manifest.json").read_text())
 STORAGE = """window.chrome = window.chrome || {};
+chrome.runtime = { id: 'fixture', onMessage: {addListener(fn) { window.answer = fn; }} };
+window.getStatus = () => {
+  let reply;
+  window.answer({type:'jdscroll-status'}, {id:'fixture'}, r=>{reply=r});
+  return reply;
+};
 chrome.storage = {
   local: {
     get: async defaults => ({...defaults, ...window.saved}),
@@ -185,6 +191,70 @@ class TestReader(unittest.TestCase):
         self.assertTrue(p.locator("#expand").is_checked())
         p.locator("#strip").click()
         self.assertEqual(p.evaluate("window.saved"), {"strip": False})
+
+
+    def test_more_inside_button_layout_with_label(self):
+        self.load('''<section><h2>About the job</h2><div data-testid="expandable-text-box">
+          A great opportunity for freshers.
+          <button data-testid="expandable-text-button" aria-label="Click to expand text"
+            aria-hidden="true" onclick="this.remove()"><span>…</span> more</button></div></section>''')
+        self.page.locator("button").wait_for(state="detached",timeout=700)
+
+    def test_more_in_plain_span(self):
+        self.load('''<section><h2>About the job</h2><div data-testid="expandable-text-box">
+          Join our tech team as it grows.
+          <span id="link" onclick="this.remove()"><span>…</span> more</span></div></section>''')
+        self.page.locator("#link").wait_for(state="detached",timeout=700)
+
+    def test_embedded_job(self):
+        self.load('''<div><h2>About the job</h2>
+        <section><div data-testid="expandable-text-box"><p>We are hiring.</p>
+        <button data-testid="expandable-text-button" onclick="this.remove()">… more</button></div></section></div>''')
+        self.page.locator('button').wait_for(state="detached",timeout=700)
+
+    def test_no_heading_element_or_main(self):
+        self.load('<div><div><span>About the job</span></div><div data-testid="expandable-text-box">Ready for a hybrid role? <button data-testid="expandable-text-button" onclick="this.remove()">… more</button></div></div>')
+        self.page.evaluate("""document.querySelector('main').replaceWith(...document.querySelector('main').childNodes)""")
+        self.page.locator("button").wait_for(state="detached",timeout=700)
+
+    def test_leave_other_hidden_and_menu_controls_alone(self):
+        self.load('''<section><h2>About the job</h2>
+        <div data-testid="expandable-text-box"><button aria-label="More actions"><span>… more</span></button>
+        <a href="/jobs/"><span>… more</span></a><span hidden>… more</span>
+        <button aria-disabled="true"><span>… more</span></button></div>
+        <section><h3>About the company</h3><div data-testid="expandable-text-box">
+        <button data-testid="expandable-text-button">… more</button></div></section></section>''')
+        self.page.evaluate("window.clicks=0;document.addEventListener('click', e=>{e.preventDefault();window.clicks++},true)")
+        self.page.wait_for_timeout(380)
+        self.assertEqual(self.page.evaluate("window.clicks"),0)
+
+
+    def test_status_reports_codes_only(self):
+        self.load(FIXTURE, "/feed/")
+        p = self.page
+        self.assertEqual(p.evaluate("getStatus()"), {"state": "outside"})
+        p.evaluate("history.pushState({}, '', '/jobs/view/18')")
+        p.locator("[data-jdscroll] dl").wait_for()
+        self.assertEqual(p.evaluate("getStatus()"), {"state": "strip"})
+        p.locator("main").evaluate("e=>e.replaceChildren()")
+        self.assertEqual(p.evaluate("getStatus()"), {"state": "waiting"})
+
+    def test_popup_without_tab_connection(self):
+        p = self.page
+        p.add_init_script(STORAGE)
+        p.goto((EXT / "popup.html").as_uri())
+        p.get_by_text('No connection to this tab').wait_for()
+        self.assertIn('refresh',p.locator('#tip').inner_text())
+
+    def test_popup_with_connected_tab(self):
+        p = self.page
+        p.add_init_script(STORAGE + """
+          chrome.tabs={query:async()=>[{id:7}],sendMessage:async(id,msg,opt)=>
+            ({state:id===7 && msg.type==='jdscroll-status' && opt.frameId===0?'strip':'waiting'})};
+        """)
+        p.goto((EXT / "popup.html").as_uri())
+        p.get_by_text('Reading strip visible').wait_for()
+        self.assertIn('About the job',p.locator('#tip').inner_text())
 
 
 if __name__ == "__main__":

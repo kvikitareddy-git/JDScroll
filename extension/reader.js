@@ -10,7 +10,8 @@ const JDReader = (() => {
   const moreSelector = [
     '[data-testid="expandable-text-button"]', '.jobs-description__footer-button',
     '.show-more-less-html__button--more', '.inline-show-more-text__button',
-    'button', '[role="button"]'
+    'button', '[role="button"]', '[data-testid="expandable-text-box"] span',
+    '#job-details span', '.inline-show-more-text span'
   ].join(',');
   const forbidden = 'nav,aside,form,[role="menu"],[role="menubar"],[role="listbox"],[contenteditable="true"],[inert],[hidden]';
   const normalize = s => (s || '').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -24,7 +25,12 @@ const JDReader = (() => {
     if (!title) return true;
     if (el.closest('header,footer,[role="toolbar"]') && !el.closest('.jobs-description__footer-button')) return false;
     if (!(title.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
-    if (title.closest('section,article') !== el.closest('section,article')) return false;
+    const card = el.closest('section,article');
+    if (card && card !== title.closest('section,article')) {
+      // A description may have its own section directly below the title.
+      if (!el.closest(textSelector) || card.querySelector(headingSelector)
+          || card.matches('article') || !card.parentElement?.contains(title)) return false;
+    }
     const parent = title.closest('section,article') || title.closest('main,[role="main"]');
     for (const other of parent?.querySelectorAll(headingSelector) || []) {
       if (other === title || other.contains(title) || title.contains(other)) continue;
@@ -35,16 +41,26 @@ const JDReader = (() => {
   }
 
   function canOpen(el) {
+    if (el.matches('span:not([role])') && el.textContent.length > 40) return false;
     if (!visible(el) || el.matches(':disabled,[aria-disabled="true"],[aria-expanded="true"],[aria-haspopup]:not([aria-haspopup="false"]),[form],[download]')) return false;
     if (el.closest('a[href]:not([href="#"]),[role="menuitem"],[aria-haspopup="menu"]')) return false;
-    if (!el.matches('button,[role="button"],[data-testid="expandable-text-button"]')) return false;
-    const label = normalize(el.getAttribute('aria-label'));
+    const dedicated = el.matches('[data-testid="expandable-text-button"]');
+    const inline = !dedicated && el.matches('span:not([role])');
+    if (inline) {
+      // A nested span must never bypass the guards on its button or link.
+      if (el.closest('a,button,[role="button"],[aria-haspopup],[aria-disabled="true"],[data-testid="expandable-text-button"]')
+          || !el.closest(textSelector + ',.inline-show-more-text')
+          || !/^(?:\.{3}|…)\s*(?:(?:show|see|read) )?more$/i.test(normalize(el.textContent))) return false;
+    } else if (!dedicated && !el.matches('button,[role="button"]')) return false;
+    if (dedicated && el.parentElement.closest('button:disabled,[aria-disabled="true"],[aria-haspopup],[aria-expanded="true"]')) return false;
+    const label = normalize(el.getAttribute('aria-label')).replace(/^(?:click|tap) to /, '');
     const text = normalize(el.innerText || el.textContent);
     const more = /^(?:(?:\.{2,}|…)\s*)?(?:(?:read|see|show|view) )?more(?: (?:of )?(?:(?:the|this) )?(?:job )?description| about (?:the|this) job)?[.…]*$/;
     const descriptive = /^(?:expand|show (?:the )?full|read (?:the )?full) (?:job )?description$/;
-    if (label && !more.test(label) && !descriptive.test(label) && !/^(?:see|show|read) more (?:text|content)$/.test(label)) return false;
+    const textToggle = dedicated && /^(?:expand|see more|show more)(?: (?:this |the )?(?:text|content|job description))?$/.test(label);
+    if (label && !textToggle && !more.test(label) && !descriptive.test(label) && !/^(?:see|show|read) more (?:text|content)$/.test(label)) return false;
     if (text && !more.test(text) && !descriptive.test(text)) return false;
-    if (!text && !descriptive.test(label) && !more.test(label)) return false;
+    if (!text && !textToggle && !descriptive.test(label) && !more.test(label)) return false;
     if ((text || label) === 'more' && !el.closest('[data-testid="expandable-text-box"],.jobs-description__footer-button,.inline-show-more-text,.show-more-less-html')
         && !el.matches('[data-testid="expandable-text-button"],[aria-expanded="false"]')) return false;
     return true;
@@ -54,17 +70,19 @@ const JDReader = (() => {
     const titles = [...document.querySelectorAll(headingSelector)].filter(isHeading);
     if (!titles.some(visible)) {
       // Some versions render the heading as plain text instead of an h2.
-      for (const el of document.querySelectorAll('main p,main span,main div,[role="main"] p,[role="main"] span')) {
+      for (const el of document.querySelectorAll('p,span,div')) {
         if (el.childElementCount === 0 && isHeading(el)) titles.push(el);
       }
     }
     for (const title of titles) {
       if (!visible(title)) continue;
       let scope = title.parentElement;
-      for (let i = 0; scope && i < 6 && !scope.matches('main,body,html,[role="main"]'); i++, scope = scope.parentElement) {
+      for (let i = 0; scope && i < 8 && !scope.matches('body,html'); i++, scope = scope.parentElement) {
         const inside = el => inDescription(el, title) && visible(el);
         const box = [...scope.querySelectorAll(textSelector)].find(inside);
-        const button = [...scope.querySelectorAll(moreSelector)].find(el => inDescription(el, title) && canOpen(el));
+        const isMain = scope.matches('main,[role="main"]');
+        const button = [...scope.querySelectorAll(moreSelector)].find(el =>
+          (!isMain || box?.contains(el)) && canOpen(el) && inDescription(el, title));
         if (box || button) {
           // A classic #job-details div may have a separate expansion footer.
           const footer = scope.closest('.jobs-description__container,.jobs-description,.description__text');
@@ -73,7 +91,7 @@ const JDReader = (() => {
           const content = box || (button.closest('p')?.innerText.length > 65 ? button.closest('p') : scope);
           return { title, scope: extra ? footer : scope, content, button: button || extra };
         }
-        if (scope.matches('section,article')) break;
+        if (scope.matches('section,article,main,[role="main"]')) break;
       }
       const card = title.closest('section,article');
       if (card && card.querySelectorAll(headingSelector).length === 1) {
@@ -156,13 +174,30 @@ const JDReader = (() => {
     }
     // A user who deliberately folds the description gets the final say for this job.
     function onClick(event) {
-      if (!event.isTrusted || !key) return;
-      const target = event.target.closest?.(moreSelector);
+      if (!event.isTrusted || !key || !settings.expand) return;
+      const target = event.target.closest?.('button,[role="button"],[data-testid="expandable-text-button"]') ||
+        event.target.closest?.(moreSelector);
       if (!target) return;
       const block = locate();
       if (!block?.scope.contains(target)) return;
       const text = normalize(target.innerText || target.getAttribute('aria-label'));
       if (/^(?:(?:read|show|see) )?less$|^collapse (?:job )?description$/.test(text)) held = true;
+    }
+    // The popup receives only a condition code, never a URL or listing text.
+    function status() {
+      if (!settings) return 'loading';
+      if (!jobKey()) return 'outside';
+      if (!settings.expand && !settings.strip) return 'paused';
+      const match = locate();
+      if (!match) return 'waiting';
+      if (held && match.button) return 'folded';
+      if (!settings.expand) return 'manual';
+      if (match.button) {
+        return (attempts.get(match.button)?.count >= 2 || total >= 4) ? 'stuck' : 'opening';
+      }
+      if (host?.isConnected) return 'strip';
+      if (total || match.scope.querySelector('[aria-expanded="true"]')) return 'found';
+      return 'unmatched';
     }
     function start(options) {
       if (!settings) {
@@ -176,7 +211,7 @@ const JDReader = (() => {
       settings = { ...options };
       route();
     }
-    return { start, refresh: route };
+    return { start, refresh: route, status };
   }
   return { create };
 })();

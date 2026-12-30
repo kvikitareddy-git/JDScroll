@@ -8,7 +8,11 @@
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <header><img src="icons/48.png" width="34" height="34" alt="">JDScroll</header>
+  <header><img src="icons/48.png" width="34" height="34" alt="">JDScroll<small>v1.1</small></header>
+  <section id="health" role="status" aria-live="polite" aria-atomic="true">
+    <strong id="status">Checking this tab…</strong>
+    <div id="tip"></div>
+  </section>
   <main>
     <label>
       <span><strong>Auto-expand</strong>Open “About the job” each time you select a listing.</span>

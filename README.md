@@ -30,6 +30,22 @@ Download the project using **Code → Download ZIP**, extract it and open [demo/
 
 Choose **JDScroll** in the browser’s extensions menu to change either switch. Turn off **Reading strip** if you just want full descriptions. Turning off **Auto-expand** leaves the current description as it is and stops future clicks. To uninstall, choose **Remove** on the extensions page and reload LinkedIn.
 
+## Check the connection
+
+Open the toolbar popup **from the tab with your job listing**. Version 1.1 shows which part of the page it can detect.
+
+| Popup message | What to do |
+| --- | --- |
+| No connection to this tab | Refresh the LinkedIn tab. Under your browser’s extension settings, check that JDScroll can run on www.linkedin.com. |
+| LinkedIn is connected | Select a job inside LinkedIn Jobs. Feed posts are skipped. |
+| Waiting for a job | Open a listing. If you already see the description, the page may use an unsupported layout. |
+| Reading strip visible | Look below **About the job**. Collapse the strip at any time. |
+| “More” is still visible | Expand this job manually. JDScroll limits retries if the button does not respond. |
+
+**Upgrading from version 1.0**
+
+Replace the contents of the existing extension folder with the latest files, click the extension’s reload icon in Chrome or Edge, then refresh LinkedIn. Keep only one version enabled.
+
 ## Why show the original lines?
 
 A single number can hide the difference between a requirement and a preference. JDScroll keeps the original sentences together. Open the strip to see more matches or collapse it to make room for the full description. A missing row means the text matcher found no clear match.
@@ -41,11 +57,11 @@ A single number can hide the difference between a requirement and a preference. 
 - [Page detection](extension/start.js) handles switching from the feed to Jobs without a full reload. Chrome grants the content script access to `https://www.linkedin.com/*` for that reason. The reader is active only on Jobs routes.
 - [The reader](extension/reader.js) watches for a new description using a MutationObserver. It checks the heading, location, visibility and wording of the control. It skips menus, forms and navigation links. Retries are limited, and manually folding a description pauses expansion for that job.
 - [The text matcher](extension/lines.js) uses local English-language rules. [The strip](extension/strip.js) displays matched excerpts as text inside a shadow root, keeping its styles separate from the page.
-- The extension saves two on/off values in local browser storage. It has no backend, analytics or external API calls. It does not save job text, apply for jobs or send messages. LinkedIn can still observe activity on its own pages.
+- The extension saves two on/off values in local browser storage. While the popup is open, the reader returns a short status code to the popup on the same device. It has no backend, analytics or external API calls. It does not save job text, apply for jobs or send messages. LinkedIn can still observe activity on its own pages.
 
 ## Testing
 
-The browser tests load the same content scripts, in manifest order, against local HTML fixtures. Playwright intercepts test page requests and simulates Chrome storage. The tests cover late content, job changes, manual collapse, unrelated controls, retry limits, text handling and the settings popup.
+The browser tests load the same content scripts, in manifest order, against local HTML fixtures. Playwright intercepts test page requests and simulates Chrome storage and tab messaging. The tests cover late content, job changes, manual collapse, unrelated controls, retry limits, text handling and the settings popup.
 
 With Python 3.10 or newer, run these commands from the project root.
 
